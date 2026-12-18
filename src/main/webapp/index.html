@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Java Web Calculator</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #4c5fd5;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            background: #f0f3ff;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        #result {
+            color: #4c5fd5;
+            font-size: 25px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #999;
+            font-size: 12px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="calculator">
+
+        <h1>Java Calculator</h1>
+
+        <p class="subtitle">
+            Simple and Smart Calculation
+        </p>
+
+        <input
+            type="number"
+            id="a"
+            placeholder="Enter First Number"
+            step="any"
+        >
+
+        <input
+            type="number"
+            id="b"
+            placeholder="Enter Second Number"
+            step="any"
+        >
+
+        <select id="operation">
+
+            <option value="add">Addition (+)</option>
+
+            <option value="subtract">Subtraction (-)</option>
+
+            <option value="multiply">Multiplication (*)</option>
+
+            <option value="divide">Division (/)</option>
+
+        </select>
+
+        <button onclick="calculate()">
+            Calculate
+        </button>
+
+        <div class="result">
+
+            <h3>Result</h3>
+
+            <p id="result">0</p>
+
+        </div>
+
+        <div class="footer">
+
+            Powered by Java 17 | Apache Tomcat 9
+
+        </div>
+
+    </div>
+
+    <script>
+
+        function calculate() {
+
+            const a = document.getElementById("a").value;
+
+            const b = document.getElementById("b").value;
+
+            const operation =
+                document.getElementById("operation").value;
+
+            if (a === "" || b === "") {
+                document.getElementById("result").innerText =
+                    "Enter both numbers";
+                return;
+            }
+
+            const params = new URLSearchParams({
+                a: a,
+                b: b,
+                operation: operation
+            });
+
+            fetch("calculate", {
+                method: "POST",
+                body: params
+            })
+
+            .then(response => response.text().then(data => {
+                if (!response.ok) {
+                    throw new Error(data);
+                }
+                return data;
+            }))
+
+            .then(data => {
+
+                document.getElementById("result").innerText = data;
+
+            })
+
+            .catch(error => {
+
+                document.getElementById("result").innerText =
+                    error.message;
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>
