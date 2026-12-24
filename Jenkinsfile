@@ -15,26 +15,9 @@ pipeline {
             }
         }
 
-        stage('Compile') {
+        stage('Maven Build and Test') {
             steps {
-                sh 'mvn clean compile'
-            }
-        }
-
-        stage('Unit Tests') {
-            steps {
-                sh 'mvn test'
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
-                }
-            }
-        }
-
-        stage('Package') {
-            steps {
-                sh 'mvn package -DskipTests'
+                sh 'mvn clean verify'
             }
         }
 
@@ -60,12 +43,6 @@ pipeline {
                         }
                     }
                 }
-            }
-        }
-
-        stage('Archive Artifact') {
-            steps {
-                archiveArtifacts artifacts: 'target/*.war', fingerprint: true, allowEmptyArchive: true
             }
         }
     }
