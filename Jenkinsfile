@@ -1,5 +1,4 @@
 pipeline {
-
     agent any
 
     tools {
@@ -7,19 +6,15 @@ pipeline {
         maven 'Maven-3.9.12'
     }
 
-    environment {
-        DOCKER_IMAGE = 'devopsawsabdul'/JavaWebCalculator'
-    }
-
     stages {
-
         stage('Checkout') {
             steps {
-                checkout scm
+                git branch: 'main',
+                    url: 'https://github.com/arahman7585/JavaWebCalculator.git'
             }
         }
 
-        stage('Build and Test') {
+        stage('Maven Build and Test') {
             steps {
                 sh 'mvn clean verify'
             }
@@ -27,12 +22,11 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-
                 withSonarQubeEnv('SonarQube') {
-
                     sh '''
-                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                        -Dsonar.projectKey=JavaWebCalculator
+                        mvn sonar:sonar \
+                        -Dsonar.projectKey=JavaWebCalculator \
+                        -Dsonar.projectName=JavaWebCalculator
                     '''
                 }
             }
@@ -40,52 +34,13 @@ pipeline {
 
         stage('Quality Gate') {
             steps {
-
                 timeout(time: 5, unit: 'MINUTES') {
-
                     script {
-
-                        def qg = waitForQualityGate(
-                            abortPipeline: true
-                        )
-
-                        echo "Quality Gate: ${qg.status}"
+                        def qualityGate = waitForQualityGate()
+                        if (qualityGate.status != 'OK') {
+                            error "Quality Gate failed: ${qualityGate.status}"
+                        }
                     }
-                }
-            }
-        }
-
-        stage('Docker Build') {
-            steps {
-
-                sh '''
-                    docker build -t $DOCKER_IMAGE:$BUILD_NUMBER .
-                    docker tag $DOCKER_IMAGE:$BUILD_NUMBER $DOCKER_IMAGE:latest
-                '''
-            }
-        }
-
-        stage('Docker Hub Push') {
-            steps {
-
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'devopsawsabdul',
-                        passwordVariable: 'dckr_pat_vHaBa7BbHzIc1fFMB1_ya3yrPLk'
-                    )
-                ]) {
-
-                    sh '''
-                        echo "$DOCKER_TOKEN" | docker login \
-                        -u "$DOCKER_USER" --password-stdin
-
-                        docker push $DOCKER_IMAGE:$BUILD_NUMBER
-
-                        docker push $DOCKER_IMAGE:latest
-
-                        docker logout
-                    '''
                 }
             }
         }
@@ -93,11 +48,13 @@ pipeline {
 
     post {
         success {
-            echo 'CI/CD Pipeline Completed Successfully!'
+            echo 'Pipeline completed successfully!'
         }
-
         failure {
-            echo 'CI/CD Pipeline Failed!'
+            echo 'Pipeline failed. Check the console output.'
+        }
+        always {
+            echo 'Pipeline execution completed.'
         }
     }
 }
