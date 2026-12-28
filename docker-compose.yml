@@ -1,0 +1,7 @@
+services:
+  calculator:
+    image: devopsawsabdul/javawebcalculator:${IMAGE_TAG:-latest}
+    container_name: java-calculator
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
